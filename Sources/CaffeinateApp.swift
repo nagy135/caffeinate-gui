@@ -87,7 +87,7 @@ private struct AwakeCard: View {
                                 .fixedSize()
                         }
                     }
-                    Text("Click to quit")
+                    Text("Click or press Q to quit")
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                 }
@@ -102,8 +102,9 @@ private struct AwakeCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .keyboardShortcut("q", modifiers: [])
         .accessibilityHint("Stop caffeinate and quit.")
-        .help("Stop keeping your Mac awake and quit Caffeinate")
+        .help("Stop keeping your Mac awake and quit Caffeinate (Q)")
         .overlay(alignment: .bottomTrailing) {
             timerMenu.padding(.trailing, 18).padding(.bottom, 18)
         }

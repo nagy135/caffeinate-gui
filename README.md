@@ -6,7 +6,7 @@ Choose **Set timer** and select **1 hour**, **3 hours**, or **6 hours**. The cou
 
 Under **Change timer**, choose **Unlimited** to clear the countdown and keep your Mac awake until you quit. Choosing another duration starts a fresh countdown.
 
-To quit early, click anywhere on the card outside the timer menu. You can also quit from the Dock or with Command-Q when the app is active.
+To quit early, click anywhere on the card outside the timer menu. You can also quit from the Dock or with Q or Command-Q when the app is focused.
 
 ## Build and run
 
