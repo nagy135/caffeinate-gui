@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 
 APP="$PWD/build/Caffeinate.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-xcrun swiftc Sources/CaffeinateApp.swift \
+xcrun swiftc Sources/*.swift \
     -o "$APP/Contents/MacOS/Caffeinate" \
     -target "$(uname -m)-apple-macosx13.0" \
     -framework AppKit -framework SwiftUI -O
