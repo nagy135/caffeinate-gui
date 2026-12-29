@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caffeinate · Halo countdown</title>
+<style>
+:root{color-scheme:light dark;--line:var(--border,light-dark(#d8dade,#414147));--sub:var(--muted-foreground,light-dark(#64676f,#adaeb6));--wash:var(--secondary,light-dark(#eeeff1,#303034));--surf:var(--card,light-dark(#fff,#212123));--focus:light-dark(#1868ce,#76b2ff)}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:920px;color:var(--foreground,CanvasText);font:14px/1.35 var(--font-sans,-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif)}
+button{color:inherit;font:inherit;border:0;padding:0;cursor:pointer;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+svg{display:block}
+[hidden]{display:none!important}
+main{--glass:#242637f5;--ink:#fcfcff;--dim:#b7bdcb;--rim:#ffffff47;--orange:#ffa128;--bar:#ffffff;--mat:#282939cc}
+main[data-env=paper]{--glass:#fbfbfcf7;--ink:#202027;--dim:#636570;--rim:#13102a32;--orange:#ef7900;--bar:#202129;--mat:#f5f5f6db}
+.tools,.line,.group,.nav,.bar,.card,.actions,.meta{display:flex;align-items:center}
+.tools,.line,.meta{justify-content:space-between}
+.tools{gap:7px;flex-wrap:wrap;margin:2px 0 11px}
+.group{background:var(--wash);padding:3px;border-radius:9px;gap:1px}
+.group button,.again,.toggle{padding:5px 11px;border-radius:6px;line-height:17px;font-size:12px;font-weight:550;white-space:nowrap}
+.group button{color:var(--sub)}
+.group button[aria-pressed=true]{color:inherit;background:var(--surf);box-shadow:0 1px 3px #0002,0 0 0 1px #0000000a}
+.group button:hover{color:inherit}
+.stage{height:208px;position:relative;isolation:isolate;overflow:hidden;border-radius:var(--radius,14px);background:
+  radial-gradient(ellipse 96% 150% at -12% 181%,#226542 80%,transparent 80.4%),
+  radial-gradient(ellipse 110% 200% at -20% 212%,#f94743 66%,#ff7755 84%,transparent 84.4%),
+  linear-gradient(26deg,#ee6f91 24%,#8885f2 54%,#b1acfc 71%,#5f7df1 71.3%,#2665df);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;box-shadow:inset 0 0 0 1px #0001}
+.bar{height:26px;gap:15px;justify-content:flex-end;color:var(--bar);font-size:13px;font-weight:500;letter-spacing:-.12px;padding:0 15px;background:#1f23351f;backdrop-filter:blur(20px)}
+.bar svg{height:15px}
+.bar span:first-child{margin-right:auto;display:flex;gap:18px;align-items:center}
+.bar span:last-child{white-space:nowrap}
+[data-env=code] .stage{background:#1d212b}
+[data-env=paper] .stage{background:#fffdfa}
+[data-env=paper] .bar{background:#e8e8ed}
+.page{display:none;position:absolute;inset:26px 0 0;overflow:hidden}
+[data-env=code] .editor,[data-env=paper] .notes{display:block}
+.editor{font:12px/22px ui-monospace,Menlo,monospace;color:#c3ccdf;white-space:nowrap;background:linear-gradient(90deg,#ffffff06 1px,transparent 1px) 57px 0/30px 100%}
+.edtitle{font:12px/31px -apple-system,sans-serif;background:#272b35;color:#dadfec;display:flex;justify-content:space-between;padding:0 14px 0 18px;margin-bottom:8px}
+.editor i{color:#707684;font-style:normal;display:inline-block;width:38px;text-align:right;margin-right:20px}
+.editor b{color:#f790bf;font-weight:500}.editor em{color:#8ed5eb;font-style:normal}.editor s{text-decoration:none;color:#b1d995}
+.editor:after{content:'';position:absolute;right:4px;top:44px;width:5px;height:53px;border-radius:4px;background:#fff2}
+.notes{padding:17px 30px;color:#444348;line-height:1.55;font-size:14px}
+.notes b{display:block;font-size:22px;letter-spacing:-.6px;color:#1c1d21;margin-bottom:7px}
+.notes p{padding:6px 0;border-bottom:1px solid #e8e7e5;margin:0}
+.notes p:before{content:'○';color:#b3924a;margin-right:10px;font-size:17px}
+.card{position:absolute;top:42px;right:16px;width:368px;height:84px;border-radius:18px;padding:0 18px;gap:12px;background:var(--mat);backdrop-filter:blur(30px) saturate(140%);box-shadow:inset 0 0 0 1px var(--rim),0 10px 24px #10122538,0 2px 5px #1112;transform-origin:right center;transition:opacity .16s ease,transform .33s cubic-bezier(.17,.79,.27,1);white-space:nowrap}
+.badge{width:42px;height:42px;border-radius:12px;background:#ff980022;display:grid;place-items:center;flex-shrink:0}
+.copy{display:grid;gap:8px;line-height:16px;font-weight:600;letter-spacing:-.28px;font-size:14px}
+.copy small{font-weight:400;font-size:12px;opacity:.72;letter-spacing:0}
+.copy time{font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;opacity:.8;margin-left:6px}
+.actions{position:absolute;top:10px;right:10px;gap:3px}
+.actions button{height:26px;width:26px;display:grid;place-items:center;border-radius:8px}
+.actions .fold{background:color-mix(in srgb,var(--ink) 13%,transparent)}
+.actions button:hover,.timer:hover{background:color-mix(in srgb,var(--ink) 23%,transparent)}
+.actions .close{opacity:.7}
+.actions .close:hover{background:#e95045;color:white;opacity:1}
+.timer{position:absolute;right:16px;bottom:15px;font-size:11px;font-weight:500;border-radius:6px;display:flex;align-items:center;gap:7px;padding:3px 7px;background:color-mix(in srgb,var(--ink) 13%,transparent);box-shadow:0 1px 2px #0001}
+.edge{position:absolute;display:flex;justify-content:flex-end;align-items:center;right:0;top:84px;min-width:28px;min-height:32px;transform:translate(104%,-50%);opacity:0;transition:transform .23s ease-in,opacity .18s;pointer-events:none}
+.edge.corner{top:26px;align-items:start;transform:translate(104%,0)}
+.stage.folded .edge{transform:translate(0,-50%);opacity:1;pointer-events:auto;transition:transform .26s .12s cubic-bezier(.18,.76,.26,1),opacity .15s .12s}
+.stage.folded .edge.corner{transform:none}
+.edge:focus-visible{outline-offset:-2px}
+.edge>svg,.sample>svg{filter:drop-shadow(0 1px 1.5px #090e222e) drop-shadow(0 3px 5px #090e2236);transition:filter .18s}
+.edge:hover>svg{filter:brightness(1.16) drop-shadow(0 1px 4px #0f172a70)}
+.stage.folded .card,.stage.stopped .card{transform:translateX(112%) scale(.8,.58);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.5,0,.8,.42),opacity .15s .13s}
+.again{position:absolute;top:42px;right:16px;background:var(--glass);box-shadow:0 2px 12px #1112}
+
+.edge{border-radius:50%;right:3px}
+.edge svg,.sample svg{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.edge svg{filter:drop-shadow(0 1px 2px #11142440) drop-shadow(0 4px 8px #11142438)}
+.edge:focus-visible{outline-offset:1px}
+.toggle{border:1px solid var(--line);border-radius:8px}
+.toggle:hover{background:var(--wash)}
+.line{justify-content:space-between;font-size:13px;font-variant-numeric:tabular-nums;margin:10px 0 20px;gap:8px;flex-wrap:wrap}
+.line strong{font-weight:600;letter-spacing:-.1px}
+.line span,footer{color:var(--sub);font-size:12px}
+.examples{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{border-radius:11px;display:grid;gap:9px;justify-items:stretch}
+.sample{height:128px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#596989,#344360 68%,#30405c);box-shadow:inset 0 0 0 1px #1111}
+[data-env=paper] .sample{background:linear-gradient(145deg,#fffdfa,#e5e4e3)}
+[data-env=code] .sample{background:linear-gradient(145deg,#303540,#1d212b)}
+.tile[aria-pressed=true] .sample{outline:2px solid var(--focus);outline-offset:2px}
+.tile:hover .sample{filter:brightness(1.09)}
+.tile[aria-pressed=true] .caption{color:var(--focus)}
+.caption{font-size:13px;font-weight:550;letter-spacing:-.1px}
+footer{margin:14px 0 4px}
+@media(max-width:620px){.bar span:first-child{display:none}.stage{height:175px}.group button{padding:5px 8px}.examples{gap:12px 10px}.sample{height:114px}.sample>svg{max-width:90%;height:auto}}
+@media(max-width:490px){.examples{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{gap:11px;padding:0 10px}.group button,.toggle{padding:4px 7px;font-size:11px}.line{margin:9px 0 15px;gap:4px}.line span{font-size:11px}.caption{font-size:12px}.tile{gap:7px}}
+@media(max-width:400px){.card{width:calc(100% - 16px);right:8px;gap:8px;padding:0 11px}.badge{width:33px;height:36px}.badge svg{width:23px}.copy{font-size:13px}.copy small{font-size:11px}.copy time{font-size:11px;margin-left:3px}.actions{right:6px;gap:1px}.timer{right:9px}.group button{padding-inline:5px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:337px){.badge{display:none}.copy time{display:block;margin-left:0}.copy{gap:4px}.meta{flex-wrap:wrap}.bar svg:first-of-type{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<main data-env="desk">
+<div class="tools">
+<div class="group" role="group" aria-label="Workspace background">
+<button data-env="desk" aria-pressed="true">Desktop</button><button data-env="code" aria-pressed="false">Editor</button><button data-env="paper" aria-pressed="false">Notes</button>
+</div>
+<button class="toggle">Open card</button>
+</div>
+<div class="stage folded">
+<div class="bar" aria-hidden="true">
+<span><svg viewBox="0 0 16 18" fill="currentColor"><path d="M12 0C12 2.4 10.1 4.1 8 4.1 8 2 9.7.3 12 0zM15 6c-3.1 2-2.6 6.1.5 7.3-.9 2.4-2.4 4.6-4 4.6-1.3 0-1.8-.8-3.3-.8s-2.2.8-3.3.8C2.6 17.9 0 12.9 0 9.4 0 6 2.2 4.2 4.5 4.2 6 4.2 7.4 5 8.2 5c1 0 2.1-.9 3.6-.9 1.4 0 2.6.7 3.2 1.9Z"/></svg><b id="appName">Finder</b>File<span> Edit</span><span> View</span></span>
+<svg viewBox="0 0 24 15" fill="currentColor"><rect x=".6" y="2.1" width="20" height="10.8" rx="3" fill="none" stroke="currentColor" opacity=".8"/><rect x="2.2" y="3.7" width="15.7" height="7.6" rx="1.7"/><path d="M22 5.2q3 2.3 0 4.6Z"/></svg>
+<svg viewBox="0 0 18 15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M.8 4.6q8-7 16.4 0M3.3 7.6q5.7-5 11.4 0M6 10.4q3-2.6 6 0"/><circle cx="9" cy="12.8" r=".65"/></svg>
+<svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="6.6" cy="6.6" r="5"/><path d="m10.4 10.4 4 4" stroke-linecap="round"/></svg>
+<svg viewBox="0 0 17 16" fill="currentColor"><path fill-rule="evenodd" d="M4 1h9a3 3 0 0 1 0 6H4a3 3 0 0 1 0-6Zm0 1a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/><rect x="1.5" y="9.5" width="14" height="5" rx="2.5" stroke="currentColor" fill="none"/><circle cx="12.8" cy="12" r="1.6"/></svg>
+<span>Tue 29 Dec&nbsp; 10:42</span>
+</div>
+<div class="page editor" aria-hidden="true"><div class="edtitle"><span>CaffeinateApp.swift</span><span>◫　 ···</span></div>
+<i>54</i><b>private struct</b> <em>AwakeCard</em>: <em>View</em> {<br>
+<i>55</i>　 <b>static let</b> size = <em>CGSize</em>(width: <s>368</s>, height: <s>84</s>)<br>
+<i>56</i>　 <b>let</b> quit: () -&gt; <em>Void</em><br>
+<i>57</i>　 <b>@ObservedObject var</b> session: <em>AwakeSession</em><br>
+<i>58</i><br><i>59</i>　 <b>private var</b> timerMenu: <b>some</b> <em>View</em> {</div>
+<div class="page notes" aria-hidden="true"><b>Afternoon tasks</b><p>Review the latest build</p><p>Check how the timer looks in light mode</p><p>Try the keyboard shortcuts</p></div>
+<div class="card" inert>
+<div class="badge"></div>
+<div class="copy"><div>Keeping your Mac awake<time hidden>42:00</time></div><small>Click × or press Q to quit</small></div>
+<div class="actions">
+<button class="close" title="Quit the preview" aria-label="Quit the preview"><svg width="12" height="12" viewBox="0 0 12 12"><path d="m2 2 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg></button>
+<button class="fold" title="Fold to the right edge" aria-label="Fold to the right edge"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M14.75 3v12M3 9h8M7 5l4 4-4 4"/></svg></button>
+</div>
+<button class="timer" title="Try the next timer example"><span>Set timer</span><svg width="7" height="10" viewBox="0 0 7 10"><path d="m1 3 2.5-2L6 3M1 7l2.5 2L6 7" stroke="currentColor" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+<button class="edge" aria-label="Reopen Caffeinate" title="Reopen Caffeinate"></button>
+<button class="again" hidden>Restart preview</button>
+</div>
+
+<div class="line"><strong id="remaining"></strong><span id="size"></span></div>
+<div class="examples" role="group" aria-label="Preview a countdown"></div>
+<footer>Choose an example to start the countdown. The circles below the desktop are shown at twice their actual size.</footer>
+</main>
+<script>
+const cup=(x,y,size,color='var(--orange)')=>`<g transform="translate(${x} ${y}) scale(${size/32})" fill="${color}">
+<path fill-rule="evenodd" d="M4 5.4Q4 4 5.5 4H26a5.9 5.9 0 0 1 0 11.8h-1.6Q23.2 23 14.5 23 4 23 4 12.5Zm21 1v7h1a3.5 3.5 0 0 0 0-7Z"/>
+<path d="M1 24.7q0-.7 1-.7h25q1 0 1 .7c0 2.3-3.1 3.8-6.5 3.8h-14C4.1 28.5 1 27 1 24.7Z"/></g>`;
+
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
+const stage=$('.stage'),edge=$('.edge'),card=$('.card'),again=$('.again');
+const presets=[
+ {label:'2 hr 18 min',left:8280,total:10800},
+ {label:'42 min',left:2520,total:3600},
+ {label:'30 sec',left:30,total:3600},
+ {label:'Unlimited',left:null,total:null}
+];
+const pad=n=>String(n).padStart(2,'0');
+function compact(t){
+  if(t<60)return t+'s';
+  const m=Math.ceil(t/60);
+  return m>=60?Math.floor(m/60)+':'+pad(m%60):m+'m';
+}
+function full(t){
+  return (t>=3600?Math.floor(t/3600)+':':'')+pad(Math.floor(t/60)%60)+':'+pad(t%60);
+}
+function halo(t,total,scale=1){
+  const limited=t!==null, size=limited?46:26, c=size/2, r=limited?19.5:10, stroke=limited?2.45:2;
+  const fraction=limited?Math.max(0,Math.min(1,t/total)):1;
+  return `<svg width="${size*scale}" height="${size*scale}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
+    <circle cx="${c}" cy="${c}" r="${c-.5}" fill="var(--glass)" stroke="var(--rim)"/>
+    <g fill="none" stroke-width="${stroke}">
+      <circle cx="${c}" cy="${c}" r="${r}" stroke="var(--dim)" opacity=".32"/>
+      <circle cx="${c}" cy="${c}" r="${r}" stroke="var(--orange)" stroke-linecap="round" transform="rotate(-90 ${c} ${c})" pathLength="100" stroke-dasharray="${fraction*100} 100"/>
+    </g>
+    ${limited?cup(15,8.5,16,'var(--ink)')+`<text x="23" y="34" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="650" style="font-variant-numeric:tabular-nums;letter-spacing:-.3px">${compact(t)}</text>`:cup(6.75,6.75,12.5,'var(--ink)')}
+  </svg>`;
+}
+let current=0,end,mode='folded',last;
+$('.badge').innerHTML='<svg width="29" height="29" viewBox="0 0 32 32">'+cup(0,0,32)+'</svg>';
+presets.forEach(({label,left,total},i)=>{
+ const btn=document.createElement('button');
+ btn.className='tile';
+ btn.innerHTML=`<span class="sample">${halo(left,total,2)}</span><span class="caption">${label}</span>`;
+ btn.onclick=()=>start(i);
+ $('.examples').append(btn);
+});
+function show(next){
+ mode=next;
+ stage.className='stage '+mode;
+ card.inert=mode!=='open';edge.inert=mode!=='folded';again.hidden=mode!=='stopped';
+ $('.toggle').textContent=mode==='open'?'Fold card':mode==='folded'?'Open card':'Restart';
+ if(mode==='stopped')$('#remaining').textContent='Preview stopped';
+}
+function tick(){
+ if(mode==='stopped')return;
+ const t=end===null?null:Math.max(0,Math.ceil((end-Date.now())/1000));
+ if(last===t)return;
+ last=t;
+ if(t===0){show('stopped');return}
+ const display=t===null?'Unlimited':full(t)+' left';
+ $('#remaining').textContent=display;
+ $('time').hidden=t===null;
+ $('time').textContent=t===null?'':full(t);
+ edge.innerHTML=halo(t,presets[current].total);
+ edge.title=display+' · Reopen Caffeinate';
+ edge.setAttribute('aria-label',edge.title);
+}
+function start(i,next='folded'){
+ current=i;
+ const left=presets[i].left;
+ end=left===null?null:Date.now()+left*1000;
+ last=undefined;
+ all('.tile').forEach((el,k)=>el.setAttribute('aria-pressed',k===i));
+ $('.timer span').textContent=left===null?'Set timer':'Change timer';
+ $('#size').textContent='Halo · '+(left===null?26:46)+' pt · Actual size';
+ show(next);tick();
+}
+all('button[data-env]').forEach(el=>el.onclick=()=>{
+  $('main').dataset.env=el.dataset.env;
+  $('#appName').textContent={desk:'Finder',code:'Xcode',paper:'Notes'}[el.dataset.env];
+  all('button[data-env]').forEach(b=>b.setAttribute('aria-pressed',b===el));
+});
+$('.timer').onclick=()=>start((current+1)%presets.length,'open');
+$('.fold').onclick=()=>{show('folded');edge.focus({preventScroll:true})};
+edge.onclick=()=>{show('open');$('.fold').focus({preventScroll:true})};
+again.onclick=()=>start(current);
+$('.toggle').onclick=()=>mode==='stopped'?start(current):show(mode==='open'?'folded':'open');
+$('.close').onclick=()=>{show('stopped');again.focus({preventScroll:true})};
+stage.onkeydown=e=>{if(e.key.toLowerCase()==='q'&&!e.metaKey&&!e.ctrlKey&&!e.altKey)show('stopped')};
+start(0);
+setInterval(tick,250);
+</script>
+</body></html>

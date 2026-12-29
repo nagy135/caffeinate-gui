@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caffeinate · Fold studies</title>
+<style>
+:root{color-scheme:light dark;--line:var(--border,light-dark(#d8dade,#414147));--sub:var(--muted-foreground,light-dark(#64676f,#adaeb6));--wash:var(--secondary,light-dark(#eeeff1,#303034));--surf:var(--card,light-dark(#fff,#212123));--focus:light-dark(#1868ce,#76b2ff)}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:920px;color:var(--foreground,CanvasText);font:14px/1.35 var(--font-sans,-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif)}
+button{color:inherit;font:inherit;border:0;padding:0;cursor:pointer;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+svg{display:block}
+[hidden]{display:none!important}
+main{--glass:#242637f5;--ink:#fcfcff;--dim:#b7bdcb;--rim:#ffffff47;--orange:#ffa128;--bar:#ffffff;--mat:#282939cc}
+main[data-env=paper]{--glass:#fbfbfcf7;--ink:#202027;--dim:#636570;--rim:#13102a32;--orange:#ef7900;--bar:#202129;--mat:#f5f5f6db}
+.tools,.line,.group,.nav,.bar,.card,.actions,.meta{display:flex;align-items:center}
+.tools,.line,.meta{justify-content:space-between}
+.tools{gap:7px;flex-wrap:wrap;margin:2px 0 11px}
+.group{background:var(--wash);padding:3px;border-radius:9px;gap:1px}
+.group button,.again,.toggle{padding:5px 11px;border-radius:6px;line-height:17px;font-size:12px;font-weight:550;white-space:nowrap}
+.group button{color:var(--sub)}
+.group button[aria-pressed=true]{color:inherit;background:var(--surf);box-shadow:0 1px 3px #0002,0 0 0 1px #0000000a}
+.group button:hover{color:inherit}
+.stage{height:208px;position:relative;isolation:isolate;overflow:hidden;border-radius:var(--radius,14px);background:
+  radial-gradient(ellipse 96% 150% at -12% 181%,#226542 80%,transparent 80.4%),
+  radial-gradient(ellipse 110% 200% at -20% 212%,#f94743 66%,#ff7755 84%,transparent 84.4%),
+  linear-gradient(26deg,#ee6f91 24%,#8885f2 54%,#b1acfc 71%,#5f7df1 71.3%,#2665df);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;box-shadow:inset 0 0 0 1px #0001}
+.bar{height:26px;gap:15px;justify-content:flex-end;color:var(--bar);font-size:13px;font-weight:500;letter-spacing:-.12px;padding:0 15px;background:#1f23351f;backdrop-filter:blur(20px)}
+.bar svg{height:15px}
+.bar span:first-child{margin-right:auto;display:flex;gap:18px;align-items:center}
+.bar span:last-child{white-space:nowrap}
+[data-env=code] .stage{background:#1d212b}
+[data-env=paper] .stage{background:#fffdfa}
+[data-env=paper] .bar{background:#e8e8ed}
+.page{display:none;position:absolute;inset:26px 0 0;overflow:hidden}
+[data-env=code] .editor,[data-env=paper] .notes{display:block}
+.editor{font:12px/22px ui-monospace,Menlo,monospace;color:#c3ccdf;white-space:nowrap;background:linear-gradient(90deg,#ffffff06 1px,transparent 1px) 57px 0/30px 100%}
+.edtitle{font:12px/31px -apple-system,sans-serif;background:#272b35;color:#dadfec;display:flex;justify-content:space-between;padding:0 14px 0 18px;margin-bottom:8px}
+.editor i{color:#707684;font-style:normal;display:inline-block;width:38px;text-align:right;margin-right:20px}
+.editor b{color:#f790bf;font-weight:500}.editor em{color:#8ed5eb;font-style:normal}.editor s{text-decoration:none;color:#b1d995}
+.editor:after{content:'';position:absolute;right:4px;top:44px;width:5px;height:53px;border-radius:4px;background:#fff2}
+.notes{padding:17px 30px;color:#444348;line-height:1.55;font-size:14px}
+.notes b{display:block;font-size:22px;letter-spacing:-.6px;color:#1c1d21;margin-bottom:7px}
+.notes p{padding:6px 0;border-bottom:1px solid #e8e7e5;margin:0}
+.notes p:before{content:'○';color:#b3924a;margin-right:10px;font-size:17px}
+.card{position:absolute;top:42px;right:16px;width:368px;height:84px;border-radius:18px;padding:0 18px;gap:12px;background:var(--mat);backdrop-filter:blur(30px) saturate(140%);box-shadow:inset 0 0 0 1px var(--rim),0 10px 24px #10122538,0 2px 5px #1112;transform-origin:right center;transition:opacity .16s ease,transform .33s cubic-bezier(.17,.79,.27,1);white-space:nowrap}
+.badge{width:42px;height:42px;border-radius:12px;background:#ff980022;display:grid;place-items:center;flex-shrink:0}
+.copy{display:grid;gap:8px;line-height:16px;font-weight:600;letter-spacing:-.28px;font-size:14px}
+.copy small{font-weight:400;font-size:12px;opacity:.72;letter-spacing:0}
+.copy time{font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;opacity:.8;margin-left:6px}
+.actions{position:absolute;top:10px;right:10px;gap:3px}
+.actions button{height:26px;width:26px;display:grid;place-items:center;border-radius:8px}
+.actions .fold{background:color-mix(in srgb,var(--ink) 13%,transparent)}
+.actions button:hover,.timer:hover{background:color-mix(in srgb,var(--ink) 23%,transparent)}
+.actions .close{opacity:.7}
+.actions .close:hover{background:#e95045;color:white;opacity:1}
+.timer{position:absolute;right:16px;bottom:15px;font-size:11px;font-weight:500;border-radius:6px;display:flex;align-items:center;gap:7px;padding:3px 7px;background:color-mix(in srgb,var(--ink) 13%,transparent);box-shadow:0 1px 2px #0001}
+.edge{position:absolute;display:flex;justify-content:flex-end;align-items:center;right:0;top:84px;min-width:28px;min-height:32px;transform:translate(104%,-50%);opacity:0;transition:transform .23s ease-in,opacity .18s;pointer-events:none}
+.edge.corner{top:26px;align-items:start;transform:translate(104%,0)}
+.stage.folded .edge{transform:translate(0,-50%);opacity:1;pointer-events:auto;transition:transform .26s .12s cubic-bezier(.18,.76,.26,1),opacity .15s .12s}
+.stage.folded .edge.corner{transform:none}
+.edge:focus-visible{outline-offset:-2px}
+.edge>svg,.sample>svg{filter:drop-shadow(0 1px 1.5px #090e222e) drop-shadow(0 3px 5px #090e2236);transition:filter .18s}
+.edge:hover>svg{filter:brightness(1.16) drop-shadow(0 1px 4px #0f172a70)}
+.stage.folded .card,.stage.stopped .card{transform:translateX(112%) scale(.8,.58);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.5,0,.8,.42),opacity .15s .13s}
+.again{position:absolute;top:42px;right:16px;background:var(--glass);box-shadow:0 2px 12px #1112}
+.line{gap:10px;margin-top:13px}
+.nav{gap:4px}
+.nav button,.toggle{height:30px;border:1px solid var(--line);border-radius:8px}
+.nav button{width:30px;display:grid;place-items:center}
+.nav button:hover,.toggle:hover,.tile:hover{background:var(--wash)}
+.line strong{letter-spacing:-.3px;font-size:16px;margin-right:auto}
+.line small{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px}
+.detail{margin:5px 0 0;color:var(--sub);font-size:13px;line-height:1.5}
+.meta{margin:21px 0 9px;gap:10px}
+h2{font-size:14px;font-weight:620;letter-spacing:-.15px;margin:0}
+.meta span{font-size:12px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 10px}
+.tile{border-radius:10px;text-align:left;min-width:0;position:relative}
+.sample{height:84px;display:flex;justify-content:flex-end;align-items:center;border-radius:9px;overflow:hidden;position:relative;background:linear-gradient(135deg,#596989,#344360 68%,#30405c);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;box-shadow:inset 0 0 0 1px #1111}
+.sample>svg{flex-shrink:0}
+.sample.corner{align-items:flex-start}
+[data-env=code] .sample{background:linear-gradient(120deg,#303540,#1d212b)}
+[data-env=paper] .sample{background:linear-gradient(120deg,#f6f5f3,#e7e6e3);color:#262a34}
+.sample .number{position:absolute;left:10px;top:8px;font-size:12px;font-weight:620;opacity:.85;font-variant-numeric:tabular-nums}
+.tile[aria-pressed=true] .sample{outline:2px solid var(--focus);outline-offset:2px}
+.tile:hover .sample{filter:brightness(1.08)}
+.tile[aria-pressed=true] .name{color:var(--focus)}
+.name{display:block;font-size:13px;letter-spacing:-.12px;font-weight:550;line-height:17px;margin:7px 0 0 1px;overflow-wrap:anywhere}
+.tile:last-child{margin-bottom:0}
+footer{font-size:12px;color:var(--sub);margin:17px 0 4px}
+@media(min-width:820px){.sample{height:100px}.stage{height:236px}}
+@media(max-width:620px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.bar span:first-child{display:none}.line{flex-wrap:wrap;gap:7px}.line strong{font-size:14px}.group button{padding:5px 8px}.sample{height:80px}}
+@media(max-width:510px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tools{gap:5px}.group button{font-size:11px;padding:5px 6px}.line small{order:4;flex-basis:100%}.meta span{font-size:11px}.stage{height:169px}.bar{gap:11px;padding:0 10px}.detail{font-size:12px}.name{font-size:12px}.nav button{width:27px}.toggle{padding:4px 8px}.sample .number{top:5px;left:6px;font-size:11px}}
+@media(max-width:400px){.card{width:calc(100% - 16px);right:8px;gap:8px;padding:0 11px}.badge{width:33px;height:36px}.badge svg{width:23px}.copy{font-size:13px}.copy small{font-size:11px}.copy time{font-size:11px;margin-left:3px}.actions{right:6px;gap:1px}.timer{right:9px}.group button{padding-inline:5px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:337px){.badge{display:none}.copy time{display:block;margin-left:0}.copy{gap:4px}.meta{flex-wrap:wrap}.bar svg:first-of-type{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<main data-env="desk">
+<div class="tools">
+<div class="group" role="group" aria-label="Workspace background">
+<button data-env="desk" aria-pressed="true">Desktop</button><button data-env="code" aria-pressed="false">Editor</button><button data-env="paper" aria-pressed="false">Notes</button>
+</div>
+<div class="group" role="group" aria-label="Timer example">
+<button data-timer="off" aria-pressed="true">Unlimited</button><button data-timer="on" aria-pressed="false">42 min left</button>
+</div>
+</div>
+<div class="stage">
+<div class="bar" aria-hidden="true">
+<span><svg viewBox="0 0 16 18" fill="currentColor"><path d="M12 0C12 2.4 10.1 4.1 8 4.1 8 2 9.7.3 12 0zM15 6c-3.1 2-2.6 6.1.5 7.3-.9 2.4-2.4 4.6-4 4.6-1.3 0-1.8-.8-3.3-.8s-2.2.8-3.3.8C2.6 17.9 0 12.9 0 9.4 0 6 2.2 4.2 4.5 4.2 6 4.2 7.4 5 8.2 5c1 0 2.1-.9 3.6-.9 1.4 0 2.6.7 3.2 1.9Z"/></svg><b id="appName">Finder</b>File<span> Edit</span><span> View</span></span>
+<svg viewBox="0 0 24 15" fill="currentColor"><rect x=".6" y="2.1" width="20" height="10.8" rx="3" fill="none" stroke="currentColor" opacity=".8"/><rect x="2.2" y="3.7" width="15.7" height="7.6" rx="1.7"/><path d="M22 5.2q3 2.3 0 4.6Z"/></svg>
+<svg viewBox="0 0 18 15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M.8 4.6q8-7 16.4 0M3.3 7.6q5.7-5 11.4 0M6 10.4q3-2.6 6 0"/><circle cx="9" cy="12.8" r=".65"/></svg>
+<svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="6.6" cy="6.6" r="5"/><path d="m10.4 10.4 4 4" stroke-linecap="round"/></svg>
+<svg viewBox="0 0 17 16" fill="currentColor"><path fill-rule="evenodd" d="M4 1h9a3 3 0 0 1 0 6H4a3 3 0 0 1 0-6Zm0 1a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/><rect x="1.5" y="9.5" width="14" height="5" rx="2.5" stroke="currentColor" fill="none"/><circle cx="12.8" cy="12" r="1.6"/></svg>
+<span>Tue 29 Dec&nbsp; 10:42</span>
+</div>
+<div class="page editor" aria-hidden="true"><div class="edtitle"><span>CaffeinateApp.swift</span><span>◫　 ···</span></div>
+<i>54</i><b>private struct</b> <em>AwakeCard</em>: <em>View</em> {<br>
+<i>55</i>　 <b>static let</b> size = <em>CGSize</em>(width: <s>368</s>, height: <s>84</s>)<br>
+<i>56</i>　 <b>let</b> quit: () -&gt; <em>Void</em><br>
+<i>57</i>　 <b>@ObservedObject var</b> session: <em>AwakeSession</em><br>
+<i>58</i><br><i>59</i>　 <b>private var</b> timerMenu: <b>some</b> <em>View</em> {</div>
+<div class="page notes" aria-hidden="true"><b>Afternoon tasks</b><p>Review the latest build</p><p>Check how the timer looks in light mode</p><p>Try the keyboard shortcuts</p></div>
+<div class="card">
+<div class="badge"></div>
+<div class="copy"><div>Keeping your Mac awake<time hidden>42:00</time></div><small>Click × or press Q to quit</small></div>
+<div class="actions">
+<button class="close" title="Quit the preview" aria-label="Quit the preview"><svg width="12" height="12" viewBox="0 0 12 12"><path d="m2 2 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg></button>
+<button class="fold" title="Fold to the right edge" aria-label="Fold to the right edge"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M14.75 3v12M3 9h8M7 5l4 4-4 4"/></svg></button>
+</div>
+<button class="timer" title="Switch timer example"><span>Set timer</span><svg width="7" height="10" viewBox="0 0 7 10"><path d="m1 3 2.5-2L6 3M1 7l2.5 2L6 7" stroke="currentColor" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+<button class="edge" aria-label="Reopen Caffeinate" title="Reopen Caffeinate"></button>
+<button class="again" hidden>Restart preview</button>
+</div>
+<div class="line"><div class="nav">
+<button id="prev" title="Previous design" aria-label="Previous design"><svg width="16" height="16" viewBox="0 0 16 16"><path d="m10 3-5 5 5 5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg></button>
+<button id="next" title="Next design" aria-label="Next design"><svg width="16" height="16" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg></button>
+</div><strong aria-live="polite"></strong><small></small><button class="toggle">Fold card</button></div>
+<p class="detail"></p>
+<div class="meta"><h2>Compact controls</h2><span>Select to preview at actual size</span></div>
+<div id="controls" class="grid"></div>
+<div class="meta"><h2>Objects and symbols</h2></div>
+<div id="symbols" class="grid"></div>
+<footer>Click the edge to reopen. Use ← and → to compare. The timer previews 42 minutes left in a one-hour session.</footer>
+</main>
+<script>
+const cup=(x,y,size,color='var(--orange)')=>`<g transform="translate(${x} ${y}) scale(${size/32})" fill="${color}">
+<path fill-rule="evenodd" d="M4 5.4Q4 4 5.5 4H26a5.9 5.9 0 0 1 0 11.8h-1.6Q23.2 23 14.5 23 4 23 4 12.5Zm21 1v7h1a3.5 3.5 0 0 0 0-7Z"/>
+<path d="M1 24.7q0-.7 1-.7h25q1 0 1 .7c0 2.3-3.1 3.8-6.5 3.8h-14C4.1 28.5 1 27 1 24.7Z"/></g>`;
+const tab=(w,h,r,fill='var(--glass)')=>`<path d="M${w+1} .5H${r+.5}Q.5 .5 .5 ${r+.5}V${h-r-.5}Q.5 ${h-.5} ${r+.5} ${h-.5}H${w+1}Z" fill="${fill}" stroke="var(--rim)"/>`;
+const controls=[
+ {name:'Cup tab',w:28,h:32,desc:'The orange cup stays visible. Its whole tab opens the card.',draw:t=>tab(28,32,10)+cup(6,7,18)+(t?'<rect x="7" y="27" width="13" height="1.5" rx=".75" fill="var(--orange)"/>':'')},
+ {name:'Hairline',w:4,h:52,desc:'A sliver of orange marks the edge. The fill drops as the timer runs down.',draw:t=>`<rect width="8" height="52" rx="4" fill="var(--glass)"/><rect y="${t?16:0}" width="8" height="${t?36:52}" rx="4" fill="var(--orange)"/>`},
+ {name:'Pull tab',w:19,h:38,desc:'A left arrow points back into the screen, showing how to reopen the card.',draw:()=>`<circle cx="19" cy="19" r="18.5" fill="var(--glass)" stroke="var(--rim)"/><path d="m13 14-5 5 5 5" stroke="var(--orange)" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`},
+ {name:'Pilot light',w:12,h:12,desc:'A single amber light means Caffeinate is running. It stays still while you work.',draw:()=>`<circle cx="6" cy="6" r="5.6" stroke="var(--rim)" fill="var(--glass)"/><circle cx="6" cy="6" r="3.85" fill="var(--orange)"/><ellipse cx="5.4" cy="4.3" rx="1.8" ry="1.1" fill="#fff" opacity=".48"/>`},
+ {name:'Steam',w:16,h:35,desc:'Two wisps from the cup leave the middle of the screen clear.',draw:()=>`<path d="M8 28C-4 18 16 15 6 6M13 29C5 23 19 18 13 12" stroke="var(--glass)" stroke-width="4.4" stroke-linecap="round" fill="none"/><path d="M8 28C-4 18 16 15 6 6M13 29C5 23 19 18 13 12" stroke="var(--orange)" stroke-width="2.1" stroke-linecap="round" fill="none"/>`},
+ {name:'Minute stack',w:22,h:52,desc:'A narrow stack keeps the minutes upright. Unlimited shows an infinity symbol.',draw:t=>tab(22,52,7)+cup(5,6,13)+`<text x="11.5" y="${t?34:39}" fill="var(--ink)" font-size="${t?13:18}" font-weight="650" text-anchor="middle">${t?'42':'∞'}</text>`+(t?'<text x="11.5" y="44" font-size="8" fill="var(--dim)" text-anchor="middle">min</text>':'')},
+ {name:'Time pill',w:69,h:24,desc:'Read the exact countdown at a glance, or see “Awake” with no timer set.',draw:t=>tab(69,24,11)+cup(7,5,14)+`<text x="25" y="16" fill="var(--ink)" font-size="12" font-weight="600" style="font-variant-numeric:tabular-nums">${t?'42:00':'Awake'}</text>`},
+ {name:'Ticks',w:10,h:64,desc:'Ten marks count down in six-minute steps for a one-hour session.',draw:t=>tab(10,64,5)+Array.from({length:10},(_,i)=>`<rect x="${i%5===4?2:4}" y="${4+i*6}" width="${i%5===4?8:6}" height="2.7" rx="1" fill="var(--orange)" opacity="${t&&i<3?.2:1}"/>`).join('')},
+ {name:'Dog-ear',w:31,h:31,corner:true,desc:'The corner below the menu bar folds over like a page. Click the crease to open.',draw:()=>`<path d="M0 0h31v31Z" fill="var(--glass)"/><path d="M0 0Q15 1 22 5Q30 9 31 31L3 3Z" fill="#e37318"/><path d="M0 0Q11 6 18 6Q25 6 25 13Q25 22 31 31Z" fill="#ffb143"/><path d="M0 0 31 31" stroke="#fff" stroke-opacity=".6"/>`},
+ {name:'Halo',w:26,h:26,desc:'A ring around the cup shrinks with the timer. A full ring means unlimited.',draw:t=>`<circle cx="13" cy="13" r="12.5" fill="var(--glass)" stroke="var(--rim)"/><circle cx="13" cy="13" r="10" stroke="var(--dim)" opacity=".34" fill="none" stroke-width="2"/><circle cx="13" cy="13" r="10" stroke="var(--orange)" fill="none" stroke-width="2" stroke-linecap="round" transform="rotate(-90 13 13)" stroke-dasharray="${t?'44 63':'63 0'}"/>`+cup(6.75,6.75,12.5,'var(--ink)')}
+];
+
+// Ten folded affordances. Timed state shows 42 of 60 minutes, i.e. 70% remaining.
+const symbols = [
+  {
+    name: 'Mug handle',
+    desc: 'Your Mac is the mug. Its handle sticks out, ready to be grabbed.',
+    w: 20, h: 40,
+    draw: (timed) => {
+      const d = 'M20 32.5C11 31.5 5.5 25 5.5 17C5.5 11.5 8.5 7.5 14 7.5H20';
+      return `<g fill="none">
+        <path d="${d}" stroke="var(--rim)" stroke-width="10"/>
+        <path d="${d}" stroke="var(--glass)" stroke-width="8.5"/>
+        ${timed ? `<path d="${d}" stroke="var(--dim)" stroke-opacity=".35" stroke-width="3.5"/>` : ''}
+        <path d="${d}" stroke="var(--orange)" stroke-width="3.5" stroke-linecap="round" pathLength="100"${timed ? ' stroke-dasharray="70 200"' : ''}/>
+      </g>`;
+    },
+  },
+  {
+    name: 'Half-open eye',
+    desc: 'An eye peeks in from the edge. Its lid droops as the timer runs down.',
+    w: 22, h: 32,
+    draw: (timed) => `
+      <path d="M22 2.5C14 2.5 6 8.5 1.5 16C6 23.5 14 29.5 22 29.5" fill="var(--glass)" stroke="var(--rim)"/>
+      <path d="${timed ? 'M14.67 12.8A8 8 0 0 0 22 24V12.8Z' : 'M22 8A8 8 0 0 0 22 24Z'}" fill="var(--orange)"/>
+      <path d="M22 12.6A3.4 3.4 0 0 0 22 19.4Z" fill="var(--glass)"/>
+      <path d="${timed ? 'M2.5 16C7 13 14 12.8 22 12.8' : 'M2.5 15.4C7 8.4 14 3.5 22 3.5'}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/>`,
+  },
+  {
+    name: 'Swell',
+    desc: 'The screen edge bulges softly. The bulge slides down as time passes.',
+    w: 14, h: 76,
+    draw: (timed) => {
+      const c = timed ? 30.8 : 38;
+      return `
+        ${timed ? '<rect x="12" y="1" width="3" height="74" rx="1.5" fill="var(--glass)" stroke="var(--rim)" stroke-width=".5"/>' : ''}
+        <path d="M14 ${c - 20}C14 ${c - 10} 3 ${c - 11} 3 ${c}C3 ${c + 11} 14 ${c + 10} 14 ${c + 20}" fill="var(--glass)" stroke="var(--rim)" stroke-width=".75"/>
+        <circle cx="9.2" cy="${c}" r="2.5" fill="var(--orange)"/>`;
+    },
+  },
+  {
+    name: 'Coffee bean',
+    desc: 'A single bean tucked behind the edge. Its roast level is the time left.',
+    w: 20, h: 30,
+    draw: (timed) => {
+      const place = 'translate(13 15) rotate(25)';
+      const crease = 'M0-12.6C-5.5-6 5.5 6 0 12.6';
+      const roasted = `<g transform="${place}">
+        <ellipse rx="10" ry="13" fill="var(--orange)"/>
+        <path d="${crease}" fill="none" stroke="var(--glass)" stroke-width="2.2"/>
+      </g>`;
+      return `<g transform="${place}">
+          <ellipse rx="10" ry="13" fill="var(--glass)" stroke="var(--glass)" stroke-width="3"/>
+          <ellipse rx="10" ry="13" fill="none" stroke="var(--dim)" stroke-opacity=".6"/>
+          <path d="${crease}" fill="none" stroke="var(--dim)" stroke-opacity=".6" stroke-width="1.4"/>
+        </g>
+        ${timed ? `<svg x="0" y="10" width="20" height="20" viewBox="0 10 20 20" style="overflow:hidden">${roasted}</svg>` : roasted}`;
+    },
+  },
+  {
+    name: 'Ribbon',
+    desc: 'A bookmark ribbon marks your place. Its colour recedes as time runs out.',
+    w: 30, h: 16,
+    draw: (timed) => {
+      const x = timed ? 11 : 4;
+      return `
+        <path d="M30 1H1.8L6.6 8L1.8 15H30" fill="var(--glass)" stroke="var(--rim)" stroke-width=".75" stroke-linejoin="round"/>
+        <path d="M30 3H${x + 0.6}L${x + 4} 8L${x + 0.6} 13H30Z" fill="var(--orange)"/>
+        <path d="M27 3H30V13H27Z" fill="#000" fill-opacity=".2"/>`;
+    },
+  },
+  {
+    name: 'Night candle',
+    desc: 'A small candle on a shelf stays lit while you work and burns down with time.',
+    w: 18, h: 40,
+    draw: (timed) => {
+      const top = timed ? 21.4 : 16;
+      const b = top - 1.4;
+      return `
+        <rect x="6" y="${top}" width="7" height="${35 - top}" rx="1.6" fill="var(--glass)" stroke="var(--rim)" stroke-width=".75"/>
+        <path d="M9.5 ${top}V${top - 3}" stroke="var(--ink)" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M9.5 ${b - 10.6}C12.4 ${b - 7} 13 ${b - 5} 13 ${b - 3.5}A3.5 3.5 0 0 1 6 ${b - 3.5}C6 ${b - 5.4} 8.6 ${b - 7} 9.5 ${b - 10.6}Z" fill="var(--orange)"/>
+        <ellipse cx="9.5" cy="${b - 2.7}" rx="1.4" ry="1.9" fill="#FFE2B5"/>
+        <path d="M18 34H3.4A1.9 1.9 0 0 0 3.4 37.8H18" fill="var(--glass)" stroke="var(--rim)" stroke-width=".75"/>`;
+    },
+  },
+  {
+    name: 'Pulse',
+    desc: 'One heartbeat on a fine line shows your Mac is still alive and awake.',
+    w: 40, h: 20,
+    draw: (timed) => {
+      const d = 'M40 10H28L25 15.5L20 4.5L16.6 10H4';
+      return `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="${d}" stroke="var(--rim)" stroke-width="7.5"/>
+        <path d="${d}" stroke="var(--glass)" stroke-width="6.25"/>
+        ${timed ? `<path d="${d}" stroke="var(--dim)" stroke-opacity=".5" stroke-width="1.8"/>` : ''}
+        <path d="${d}" stroke="var(--orange)" stroke-width="1.8" pathLength="100"${timed ? ' stroke-dasharray="70 200"' : ''}/>
+      </g>`;
+    },
+  },
+  {
+    name: 'Pull chain',
+    desc: 'A lamp chain keeps the light on. Its beads go dim one by one.',
+    w: 16, h: 56,
+    draw: (timed) => {
+      const arm = 'M16 4.5H10.5A2.5 2.5 0 0 0 8 7V39';
+      const beads = [0, 1, 2, 3, 4, 5, 6].map((i) =>
+        `<circle cx="8" cy="${(10.4 + i * 4.4).toFixed(1)}" r="1.65" fill="${timed && i < 2 ? 'var(--dim)' : 'var(--orange)'}"${timed && i < 2 ? ' fill-opacity=".55"' : ''}/>`).join('');
+      return `
+        <path d="${arm}" fill="none" stroke="var(--rim)" stroke-width="7"/>
+        <path d="${arm}" fill="none" stroke="var(--glass)" stroke-width="6"/>
+        <path d="M16 4.5H10.5A2.5 2.5 0 0 0 8 7" fill="none" stroke="var(--dim)" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M8 40C9.7 40 10.3 41 10.7 42.6L12 48.4C12.5 50.7 10.9 52 8 52S3.5 50.7 4 48.4L5.3 42.6C5.7 41 6.3 40 8 40Z" fill="var(--orange)" stroke="var(--glass)" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>
+        ${beads}`;
+    },
+  },
+  {
+    name: 'Late sun',
+    desc: 'A sun that refuses to set. Seven rays go out in turn as the hour passes.',
+    w: 20, h: 40,
+    draw: (timed) => {
+      const rays = [0, 1, 2, 3, 4, 5, 6].map((i) => {
+        const a = (90 + i * 30) * Math.PI / 180;
+        const p = (r) => `${(20 + r * Math.cos(a)).toFixed(2)} ${(20 - r * Math.sin(a)).toFixed(2)}`;
+        return { d: `M${p(11.5)}L${p(16)}`, lit: !timed || i > 1 };
+      });
+      const all = rays.map((r) => r.d).join('');
+      return `<g fill="none" stroke-linecap="round">
+          <path d="${all}" stroke="var(--rim)" stroke-width="6"/>
+          <path d="${all}" stroke="var(--glass)" stroke-width="5"/>
+          ${rays.map((r) => `<path d="${r.d}" stroke="${r.lit ? 'var(--orange)' : 'var(--dim)'}"${r.lit ? '' : ' stroke-opacity=".5"'} stroke-width="2.2"/>`).join('')}
+        </g>
+        <circle cx="20" cy="20" r="9" fill="var(--glass)"/>
+        <circle cx="20" cy="20" r="6.8" fill="var(--orange)"/>`;
+    },
+  },
+  {
+    name: 'Endless hourglass',
+    desc: 'Sand falls while a timer runs. Unlimited stands an infinity sign upright.',
+    w: 20, h: 36,
+    draw: (timed) => `
+      <path d="M5 5H17C17 12 13 14.5 13 18S17 24 17 31H5C5 24 9 21.5 9 18S5 12 5 5Z" fill="var(--glass)" stroke="var(--rim)" stroke-width=".75"/>
+      ${timed ? `
+      <path d="M6.8 8.7H15.2C14.6 12.4 11.9 14.2 11.6 17.5H10.4C10.1 14.2 7.4 12.4 6.8 8.7Z" fill="var(--orange)"/>
+      <path d="M11 17V26" stroke="var(--orange)"/>
+      <path d="M6.4 30C7 27.6 9 26 11 25.2C13 26 15 27.6 15.6 30Z" fill="var(--orange)"/>` : `
+      <path d="M11 18C16 13.5 15.5 7.5 11 7.5S6 13.5 11 18S15.5 28.5 11 28.5S6 22.5 11 18Z" fill="none" stroke="var(--orange)" stroke-width="1.8"/>`}
+      <path d="M20 1.8H3.6A1.7 1.7 0 0 0 3.6 5.2H20M20 30.8H3.6A1.7 1.7 0 0 0 3.6 34.2H20" fill="var(--glass)" stroke="var(--rim)" stroke-width=".75"/>
+      <path d="M4.4 3.5H20M4.4 32.5H20" stroke="var(--ink)" stroke-opacity=".7" stroke-width="1.2" stroke-linecap="round"/>`,
+  },
+];
+
+const designs=[...controls,...symbols];
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
+const stage=$('.stage'),edge=$('.edge'),card=$('.card'),again=$('.again');
+let current=0,timed=false,mode='open';
+function svg(d,scale=1){
+  return `<svg width="${d.w*scale}" height="${d.h*scale}" viewBox="0 0 ${d.w} ${d.h}" aria-hidden="true" overflow="hidden">${d.draw(timed)}</svg>`;
+}
+const number=i=>String(i+1).padStart(2,'0');
+$('.badge').innerHTML='<svg width="29" height="29" viewBox="0 0 32 32">'+cup(0,0,32)+'</svg>';
+designs.forEach((d,i)=>{
+  const el=document.createElement('button');
+  el.className='tile';
+  el.title=d.w+' × '+d.h+' pt · '+d.desc;
+  el.innerHTML=`<span class="sample${d.corner?' corner':''}"></span><span class="name">${d.name}</span>`;
+  el.onclick=()=>choose(i);
+  $(i<10?'#controls':'#symbols').append(el);
+});
+function drawSamples(){
+  all('.sample').forEach((el,i)=>{
+    const d=designs[i];
+    el.innerHTML=`<span class="number">${number(i)}</span>`+svg(d,Math.min(1.7,72/d.h,Math.max(el.clientWidth-32,54)/d.w));
+  });
+}
+function show(next){
+  mode=next;
+  const d=designs[current];
+  stage.className='stage '+mode;
+  card.inert=mode!=='open';edge.inert=mode!=='folded';again.hidden=mode!=='stopped';
+  edge.className='edge'+(d.corner?' corner':'');
+  edge.innerHTML=svg(d);
+  $('.line strong').textContent=number(current)+' · '+d.name;
+  $('.line small').textContent=d.w+' × '+d.h+' pt';
+  $('.detail').textContent=d.desc;
+  $('.toggle').textContent=mode==='open'?'Fold card':mode==='folded'?'Reopen':'Restart';
+  all('.tile').forEach((el,i)=>el.setAttribute('aria-pressed',i===current));
+}
+function choose(i){
+  current=(i+designs.length)%designs.length;
+  show('folded');
+  if(stage.getBoundingClientRect().top < -12 || window.self!==window.top && document.activeElement?.classList.contains('tile')) $('.tools').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+function timer(on){
+  timed=on;
+  $('time').hidden=!timed;
+  $('.timer span').textContent=timed?'Change timer':'Set timer';
+  all('[data-timer]').forEach(el=>el.setAttribute('aria-pressed',(el.dataset.timer==='on')===timed));
+  drawSamples();show(mode);
+}
+all('button[data-env]').forEach(el=>el.onclick=()=>{
+  $('main').dataset.env=el.dataset.env;
+  $('#appName').textContent={desk:'Finder',code:'Xcode',paper:'Notes'}[el.dataset.env];
+  all('button[data-env]').forEach(b=>b.setAttribute('aria-pressed',b===el));
+});
+all('[data-timer]').forEach(el=>el.onclick=()=>timer(el.dataset.timer==='on'));
+$('.timer').onclick=()=>timer(!timed);
+$('.fold').onclick=()=>{show('folded');edge.focus({preventScroll:true})};
+edge.onclick=again.onclick=()=>{show('open');$('.fold').focus({preventScroll:true})};
+$('.toggle').onclick=()=>show(mode==='open'?'folded':'open');
+$('.close').onclick=()=>{show('stopped');again.focus({preventScroll:true})};
+$('#prev').onclick=()=>choose(current-1);
+$('#next').onclick=()=>choose(current+1);
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.altKey||e.ctrlKey)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();choose(current+(e.key==='ArrowLeft'?-1:1));
+  } else if(e.key.toLowerCase()==='q'&&stage.contains(document.activeElement)) $('.close').click();
+});
+window.addEventListener('resize',drawSamples);
+drawSamples();show('open');
+</script>
+</body></html>
