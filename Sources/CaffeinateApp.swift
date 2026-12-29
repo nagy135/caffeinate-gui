@@ -47,7 +47,9 @@ private final class AwakeSession: ObservableObject {
 }
 
 private struct AwakeCard: View {
-    static let size = CGSize(width: 368, height: 84)
+    static let expandedSize = CGSize(width: 368, height: 84)
+    @State private var folded = false
+    let resize: (CGSize) -> Void
     let quit: () -> Void
     @ObservedObject var session: AwakeSession
 
@@ -68,45 +70,72 @@ private struct AwakeCard: View {
     }
 
     var body: some View {
-        Button(action: quit) {
-            HStack(spacing: 12) {
-                Image(systemName: "cup.and.saucer.fill")
-                    .font(.system(size: 27, weight: .medium))
-                    .foregroundStyle(.orange)
-                    .frame(width: 42, height: 42)
-                    .background(.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 8) {
-                        Text("Keeping your Mac awake")
-                            .font(.system(size: 14, weight: .semibold))
-                        if let countdown = session.countdown {
-                            Text(timerInterval: countdown)
-                                .font(.system(size: 13, weight: .medium))
-                                .monospacedDigit()
-                                .foregroundStyle(.secondary)
-                                .fixedSize()
-                        }
-                    }
-                    Text("Click or press Q to quit")
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .frame(height: 42, alignment: .top)
+        Group {
+            if folded {
+                Halo(countdown: session.countdown) { folded = false }
+            } else {
+                expandedCard
             }
-            .padding(18)
-            .frame(width: Self.size.width, height: Self.size.height)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .keyboardShortcut("q", modifiers: [])
-        .accessibilityHint("Stop caffeinate and quit.")
-        .help("Stop keeping your Mac awake and quit Caffeinate (Q)")
+        .fixedSize()
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .onChange(of: folded ? Halo.size(for: session.countdown) : Self.expandedSize, perform: resize)
+    }
+
+    private var expandedCard: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "cup.and.saucer.fill")
+                .font(.system(size: 27, weight: .medium))
+                .foregroundStyle(.orange)
+                .frame(width: 42, height: 42)
+                .background(.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    Text("Keeping your Mac awake")
+                        .font(.system(size: 14, weight: .semibold))
+                    if let countdown = session.countdown {
+                        Text(timerInterval: countdown)
+                            .font(.system(size: 13, weight: .medium))
+                            .monospacedDigit()
+                            .minimumScaleFactor(0.7)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Text("Click × or press Q to quit")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
+            Spacer(minLength: 35)
+        }
+        .padding(18)
+        .frame(width: Self.expandedSize.width, height: Self.expandedSize.height)
+        .overlay(alignment: .topTrailing) {
+            HStack(spacing: 3) {
+                Button(action: quit) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 26, height: 26)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Quit Caffeinate")
+                .help("Stop keeping your Mac awake and quit Caffeinate (Q)")
+                Button(action: { folded = true }) {
+                    Image(systemName: "arrow.right.to.line")
+                        .font(.system(size: 13, weight: .semibold))
+                        .frame(width: 26, height: 26)
+                        .background(.primary.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Fold to the right edge")
+                .help("Fold to the right edge")
+            }
+            .buttonStyle(.plain)
+            .padding(10)
+        }
         .overlay(alignment: .bottomTrailing) {
-            timerMenu.padding(.trailing, 18).padding(.bottom, 18)
+            timerMenu.padding(.trailing, 16).padding(.bottom, 15)
         }
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(.primary.opacity(0.08)))
@@ -115,13 +144,38 @@ private struct AwakeCard: View {
 
 private final class AwakePanel: NSPanel {
     override var canBecomeKey: Bool { true }
+
+    override func keyDown(with event: NSEvent) {
+        if event.charactersIgnoringModifiers == "q",
+           event.modifierFlags.intersection(.deviceIndependentFlagsMask).isEmpty {
+            NSApp.terminate(nil)
+        } else {
+            super.keyDown(with: event)
+        }
+    }
+
+    func position(size: CGSize, animated: Bool = false) {
+        guard let visible = NSScreen.screens.first?.visibleFrame else { return }
+        let inset: CGFloat = size == AwakeCard.expandedSize ? 16 : 3
+        let centerY = visible.maxY - 16 - AwakeCard.expandedSize.height / 2
+        let target = NSRect(x: visible.maxX - size.width - inset, y: centerY - size.height / 2,
+                            width: size.width, height: size.height)
+        if animated && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.18
+                animator().setFrame(target, display: true)
+            }
+        } else {
+            setFrame(target, display: true)
+        }
+    }
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let session = AwakeSession()
     private var control: ControlSocket?
     private var caffeinate: Process?
-    private var panel: NSPanel?
+    private var panel: AwakePanel?
     private var isQuitting = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -150,7 +204,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         let panel = AwakePanel(
-            contentRect: NSRect(origin: .zero, size: AwakeCard.size),
+            contentRect: NSRect(origin: .zero, size: AwakeCard.expandedSize),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -163,7 +217,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        panel.contentView = NSHostingView(rootView: AwakeCard(quit: { NSApp.terminate(nil) }, session: session))
+        let host = NSHostingView(rootView: AwakeCard(
+            resize: { [weak panel] size in panel?.position(size: size, animated: true) },
+            quit: { NSApp.terminate(nil) }, session: session
+        ))
+        // The panel owns its animated frame, including the smaller hit area when folded.
+        host.sizingOptions = []
+        panel.contentView = host
         self.panel = panel
         positionPanel()
         panel.orderFrontRegardless()
@@ -176,12 +236,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func positionPanel() {
-        guard let panel, let screen = NSScreen.screens.first else { return }
-        let visible = screen.visibleFrame
-        panel.setFrameOrigin(NSPoint(
-            x: visible.maxX - panel.frame.width - 16,
-            y: visible.maxY - panel.frame.height - 16
-        ))
+        guard let panel else { return }
+        panel.position(size: panel.frame.size)
     }
 
     private func installMenu() {

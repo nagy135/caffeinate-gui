@@ -1,12 +1,16 @@
 # Caffeinate
 
-A native macOS app that keeps your Mac awake while a small card is visible in the top-right corner. By default it runs until you quit.
+A native macOS app that keeps your Mac awake. It opens as a floating card in the top-right corner. By default it runs until you quit.
 
 Choose **Set timer** and select **1 hour**, **3 hours**, or **6 hours**. The countdown appears beside “Keeping your Mac awake.” When it reaches zero, Caffeinate quits and your normal sleep settings take over.
 
 Under **Change timer**, choose **Unlimited** to clear the countdown and keep your Mac awake until you quit. Choosing another duration starts a fresh countdown.
 
-To quit early, click anywhere on the card outside the timer menu. You can also quit from the Dock or with Q or Command-Q when the app is focused.
+Click the **arrow** in the top-right corner to fold the card into a small circle at the right edge of the screen. Click the circle to reopen the card. Folding keeps the same session and timer running.
+
+With a timer, the orange ring shows how much time remains. The number under the cup shows hours and minutes (`2:18`), minutes (`42m`), or seconds (`30s`). Unlimited mode shows just the cup and a full ring.
+
+To quit early, click **×** on the expanded card. You can also quit from the Dock or with Q or Command-Q when the app is focused.
 
 ## Build and run
 
@@ -40,7 +44,15 @@ caffeinate-gui quit         # Stop keeping the Mac awake and quit
 
 Use whole positive durations ending in `h`, `m`, or `s`. The CLI prints the resulting state and exits. It communicates through a local Unix socket and never opens a second card. If the app is closed, `status` prints `stopped` and changes fail. To start it from the shell, run `open /Applications/Caffeinate.app`. Run `caffeinate-gui --help` for usage.
 
-After building, run `./scripts/test-cli.sh` to test against a separate temporary session.
+## Tests
+
+After building, run the countdown checks and the CLI tests. The CLI tests launch a separate temporary session.
+
+```sh
+xcrun swiftc Sources/Halo.swift scripts/test-halo.swift -o build/test-halo
+./build/test-halo
+./scripts/test-cli.sh
+```
 
 ## Behavior
 
